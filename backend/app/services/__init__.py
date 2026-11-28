@@ -7,6 +7,7 @@ from app.services.crew import CrewService
 from app.services.route import RouteService
 from app.services.voyage import VoyageService
 from app.services.lock_booking import LockBookingService
+from app.services.lock_handover import LockHandoverService
 from app.services.cargo_manifest import CargoManifestService
 from app.services.load_plan import LoadPlanService
 from app.services.fuel_supply import FuelSupplyService
@@ -27,6 +28,7 @@ SERVICES: dict[str, BaseModuleService] = {
     "route": RouteService(),
     "voyage": VoyageService(),
     "lock_booking": LockBookingService(),
+    "lock_handover": LockHandoverService(),
     "cargo_manifest": CargoManifestService(),
     "load_plan": LoadPlanService(),
     "fuel_supply": FuelSupplyService(),

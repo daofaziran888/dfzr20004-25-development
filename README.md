@@ -11,7 +11,8 @@
 .
 ├── frontend/                 Vue 3 + Vite + TypeScript 前端
 │   ├── src/views/WorkbenchView.vue|tsx  全部模块共享工作台
-│   ├── src/data/modules.ts              18个业务模块配置
+│   ├── src/views/LockHandoverView.vue   过闸欠费交割看板
+│   ├── src/data/modules.ts              19个业务模块配置
 │   ├── src/api/              统一请求封装
 │   └── vite.config.ts        dev server 配置（open: false）
 ├── backend/                  FastAPI（Python） 后端
@@ -55,6 +56,7 @@ npm run dev
 | 航线编排 | `route` | 航线 | 起点港、终点港、航程公里 |
 | 航次计划 | `voyage` | 航次 | 航次编号、计划开航、预计到达 |
 | 过闸排班 | `lock_booking` | 过闸申请 | 船闸名称、申请通过时间、排队序号 |
+| 过闸欠费交割 | `lock_handover` | 来款 | 来款编号、付款方、到账金额、所属班次 |
 | 货物运单 | `cargo_manifest` | 运单 | 货物品名、托运重量、装货港 |
 | 配载方案 | `load_plan` | 配载计划 | 装载顺序、舱位分配、稳性校验 |
 | 燃油补给 | `fuel_supply` | 加油记录 | 油品标号、加油数量、补给港口 |
@@ -76,4 +78,16 @@ npm run dev
   `frontend/src/domain/<模块>.ts`，负责各模块的业务逻辑。
 - 列表接口统一返回 `{ items, total, page, size }`，动作接口统一返回 `{ ok, message }`。
 - 状态流转只允许在 `app/services` 里改，路由层不做业务判断。
+
+## 过闸欠费交割
+
+财务在 `/lock_handover` 看板处理合并来款：登记来款时可带分摊计划，
+`/api/handover/payments/{id}/allocations` 把到账分摊到收费票，
+`/api/handover/receipts` 对已出票且缴清的票开出船闸验费回执，
+`/api/handover/board?from_shift=&to_shift=` 给出交割看板
+（可验费 / 需补款 / 仍在复核 / 移交下一班可查金额）。
+
+- 同一笔到账按全局台账扣减余额，不能被两个班次各抵扣一遍。
+- 验费回执的航次取自收费票本身；实缴不足时不认另一航次的同额记录。
+- 过闸排班「申报过闸」会校验航次每张收费票都有有效验费回执。
 

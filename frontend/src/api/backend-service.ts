@@ -1,6 +1,6 @@
 import { request } from './client'
 import { moduleMeta } from '@/data/modules'
-import type { ActionResult, EntryRow, OverviewResult, PageResult } from '@/data/types'
+import type { ActionResult, EntryRow, HandoverBoard, OverviewResult, PageResult } from '@/data/types'
 
 export { moduleMeta }
 
@@ -57,5 +57,44 @@ export async function downloadEntries(
 export async function loadOverview(): Promise<OverviewResult> {
   const response = await request('/api/overview')
   if (!response.ok) throw new Error('运营概览读取失败')
+  return await response.json()
+}
+
+// ── 过闸欠费交割 ────────────────────────────────────────────────
+
+export async function loadHandoverBoard(fromShift: string, toShift: string): Promise<HandoverBoard> {
+  const query = new URLSearchParams({ from_shift: fromShift, to_shift: toShift }).toString()
+  const response = await request(`/api/handover/board?${query}`)
+  if (!response.ok) throw new Error('交割看板读取失败')
+  return await response.json()
+}
+
+export async function registerHandoverPayment(
+  values: Record<string, string | number>,
+  plan: { toll_fee_id: number; amount: number; shift: string }[],
+): Promise<ActionResult> {
+  const response = await request('/api/handover/payments', {
+    method: 'POST',
+    body: JSON.stringify({ values, plan }),
+  })
+  return await response.json()
+}
+
+export async function allocateHandoverPayment(
+  paymentId: number,
+  payload: { toll_fee_id: number; amount: number; shift: string },
+): Promise<ActionResult> {
+  const response = await request(`/api/handover/payments/${paymentId}/allocations`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  })
+  return await response.json()
+}
+
+export async function issueHandoverReceipt(tollFeeId: number): Promise<ActionResult> {
+  const response = await request('/api/handover/receipts', {
+    method: 'POST',
+    body: JSON.stringify({ toll_fee_id: tollFeeId }),
+  })
   return await response.json()
 }

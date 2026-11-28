@@ -4,7 +4,10 @@ from __future__ import annotations
 from typing import Any
 
 from app.services.base import BaseModuleService
+from app.services.lock_handover import LockHandoverService
 from app.store import store
+
+_handover = LockHandoverService()
 
 
 class LockBookingService(BaseModuleService):
@@ -18,6 +21,17 @@ class LockBookingService(BaseModuleService):
     NEGATIVE_ACTIONS = []
 
     REF_FIELDS = ["voyage_id"]
+
+    def run_action(self, entry_id: int, action: str) -> tuple[dict[str, Any] | None, str]:
+        if action == "申报过闸":
+            entry = store.find("lock_booking", entry_id)
+            if entry is None:
+                return None, f"{self.ENTITY} {entry_id} 不存在或已归档"
+            # 申报请求校验：航次收费票必须关联有效的船闸验费回执
+            ok, message = _handover.validate_declaration(entry.get("voyage_id"))
+            if not ok:
+                return None, message
+        return super().run_action(entry_id, action)
 
     def get_voyage(self, booking_id: int) -> dict[str, Any] | None:
         """获取过闸申请关联的航次。"""

@@ -14,4 +14,5 @@ class TollFeeService(BaseModuleService):
     ACTION_RULES = {"确认缴费": "已确认", "提交确认": "待确认", "撤回记录": "已撤回"}
     NEGATIVE_ACTIONS = []
 
-    REF_FIELDS = ["voyage_id", "vessel_id"]
+    # 所属班次由交割看板用来归集本班/下一班的收费票
+    REF_FIELDS = ["voyage_id", "vessel_id", "所属班次"]
